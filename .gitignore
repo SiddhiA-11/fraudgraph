@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.env
+venv/
+.venv/
+data/raw/*.csv
+artifacts/*.pt
+artifacts/*.json
+artifacts/*.pkl
+artifacts/*.npy
+frontend/node_modules/
+frontend/dist/
