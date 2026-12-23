@@ -1,24 +1,45 @@
-# FraudGraph — Graph-Based Cryptocurrency Fraud Detection
+# FraudGraph | Graph-Based Cryptocurrency Fraud Detection
 
-**Detecting suspicious cryptocurrency transactions using Graph Neural Networks and Hybrid Machine Learning.**
+**A hybrid AI/ML system combining Graph Neural Networks and XGBoost to detect illicit cryptocurrency transactions.**
 
-FraudGraph is a full-stack fraud detection system designed to identify potentially illicit cryptocurrency transactions by analyzing transaction features and relationships between transactions.
+FraudGraph is a full-stack cryptocurrency fraud detection platform built using the Elliptic Bitcoin Transaction Dataset. It combines traditional machine learning with graph representation learning to identify suspicious transaction patterns by analyzing both transaction-level features and relationships between connected transactions.
 
-Unlike traditional fraud detection approaches that evaluate transactions independently, FraudGraph incorporates graph-based learning to capture relational patterns and suspicious connections within the Bitcoin transaction network.
+Unlike conventional fraud detection models that analyze transactions independently, FraudGraph leverages **GraphSAGE Graph Neural Networks (GNNs)** to learn structural representations of the transaction network and integrates these embeddings with original transaction features through a Hybrid XGBoost classifier.
 
-The system combines **XGBoost, GraphSAGE Graph Neural Networks, and a Hybrid XGBoost model** with an interactive React dashboard to support transaction-level fraud analysis.
+The platform includes a React + TypeScript dashboard and a FastAPI backend for model inference, transaction graph exploration, and performance monitoring.
 
 ---
 
-## Key Features
+## Key Highlights
 
-- **Graph-Based Fraud Detection:** Uses GraphSAGE to learn representations from transaction relationships.
-- **Traditional ML Baseline:** Implements XGBoost for transaction classification using engineered features.
-- **Hybrid Detection Architecture:** Combines graph-derived information with machine learning for enhanced transaction analysis.
-- **Transaction Relationship Analysis:** Models Bitcoin transactions as a graph to capture connected patterns.
-- **Full-Stack Architecture:** Integrates a FastAPI backend with a React and TypeScript frontend.
-- **Model Training Pipeline:** Supports training and retraining of the baseline, GNN, and hybrid models.
-- **Interactive Dashboard:** Provides a frontend for interacting with the fraud detection system.
+- **Hybrid ML Architecture:** Combines transaction-level features with GraphSAGE-generated graph embeddings.
+- **Graph Neural Networks:** Implements GraphSAGE to learn contextual representations from transaction relationships.
+- **XGBoost Baseline:** Establishes a traditional machine learning benchmark for comparison.
+- **Temporal Validation:** Uses a strict chronological train-validation-test split to prevent temporal data leakage.
+- **Transaction Graph Exploration:** Supports interactive 2-hop transaction relationship visualization.
+- **Model Performance Dashboard:** Provides model comparison and evaluation metrics.
+- **REST API:** Exposes prediction, graph exploration, health monitoring, and evaluation endpoints through FastAPI.
+- **Full-Stack Implementation:** Integrates a React + TypeScript frontend with a Python-based ML backend.
+
+---
+
+## Model Performance
+
+FraudGraph evaluates the baseline XGBoost model against the Hybrid XGBoost model.
+
+\<text>Reported benchmark results\</text>
+
+| Evaluation Metric | XGBoost Baseline | Hybrid XGBoost |
+| ----------------- | ---------------: | -------------: |
+| Validation PR-AUC |           0.7495 |     **0.8527** |
+| Test PR-AUC       |           0.4538 |     **0.4805** |
+| F1-Score          |           0.5176 |     **0.5291** |
+
+The hybrid architecture improves the reported PR-AUC and F1-score over the baseline.
+
+**Why PR-AUC?**
+
+Fraud detection involves class imbalance, where illicit transactions represent a smaller proportion of the overall transaction population. Precision-Recall AUC is therefore an important evaluation metric for understanding the trade-off between identifying illicit transactions and minimizing false positives.
 
 ---
 
@@ -26,65 +47,100 @@ The system combines **XGBoost, GraphSAGE Graph Neural Networks, and a Hybrid XGB
 
 ```mermaid
 flowchart TD
-    A[Elliptic Bitcoin Dataset] --> B[Data Preprocessing]
-    B --> C[Transaction Features]
-    B --> D[Transaction Graph]
-    
-    C --> E[XGBoost Baseline]
-    D --> F[GraphSAGE GNN]
-    
-    E --> G[Hybrid XGBoost]
+    A["Elliptic Bitcoin Dataset"] --> B["Data Preprocessing"]
+    B --> C["Transaction Features"]
+    B --> D["Transaction Graph"]
+
+    C --> E["XGBoost Baseline"]
+    D --> F["GraphSAGE GNN"]
+
+    C --> G["Hybrid XGBoost"]
     F --> G
-    
-    G --> H[Trained Models]
-    H --> I[FastAPI Backend]
-    I --> J[React + TypeScript Dashboard]
+
+    E --> H["Model Evaluation"]
+    G --> H
+
+    H --> I["Trained Model Artifacts"]
+    I --> J["FastAPI Backend"]
+
+    J --> K["React + TypeScript Dashboard"]
 ```
 
-### Detection Pipeline
+### Architecture Components
 
-1. **Data Ingestion:** Loads transaction features, transaction relationships, and transaction labels.
-2. **Preprocessing:** Prepares transaction features and graph structures for model training.
-3. **Baseline Modeling:** Trains an XGBoost classifier on transaction features.
-4. **Graph Learning:** Uses GraphSAGE to learn transaction representations from the graph structure.
-5. **Hybrid Modeling:** Uses a hybrid XGBoost model to combine graph-based information with machine learning features.
-6. **Serving:** Exposes the trained models through a FastAPI backend.
-7. **Visualization:** Connects the backend to a React-based dashboard.
+**1. Data Processing**
+
+Loads and preprocesses the Elliptic dataset, including transaction features, transaction relationships, and class labels.
+
+**2. XGBoost Baseline**
+
+Trains a gradient-boosted decision tree classifier using original transaction-level features.
+
+**3. GraphSAGE**
+
+Constructs graph-based representations by aggregating information from neighboring transaction nodes.
+
+**4. Hybrid XGBoost**
+
+Combines original transaction features with GraphSAGE embeddings to capture both feature-level and relational information.
+
+**5. FastAPI Backend**
+
+Serves trained models and exposes REST endpoints for transaction scoring, graph exploration, and model evaluation.
+
+**6. React Dashboard**
+
+Provides an interactive interface for model comparison, performance monitoring, and transaction graph visualization.
+
+---
+
+## Temporal Data Splitting
+
+To maintain chronological evaluation and reduce the risk of data leakage, FraudGraph uses a strict temporal split.
+
+| Dataset    | Time Steps | Purpose                        |
+| ---------- | ---------- | ------------------------------ |
+| Training   | 1–34       | Model training                 |
+| Validation | 35–41      | Model validation and selection |
+| Testing    | 42–49      | Final performance evaluation   |
+
+This approach ensures that validation and test transactions belong to later time periods than the training data.
+
+Temporal separation is particularly important in financial fraud detection because random splitting can introduce unrealistic evaluation conditions.
 
 ---
 
 ## Technology Stack
 
-| Component | Technologies |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| Backend | Python, FastAPI, Pydantic |
-| Machine Learning | XGBoost, Scikit-learn |
-| Deep Learning | PyTorch, PyTorch Geometric |
-| Data Processing | Pandas, NumPy |
-| Model Persistence | Joblib |
-| API Server | Uvicorn |
-| Dataset | Elliptic Bitcoin Dataset |
+| Category          | Technologies                         |
+| ----------------- | ------------------------------------ |
+| Frontend          | React, TypeScript, Vite              |
+| Backend           | Python, FastAPI                      |
+| Machine Learning  | XGBoost, Scikit-learn                |
+| Deep Learning     | PyTorch, PyTorch Geometric           |
+| Graph Learning    | GraphSAGE                            |
+| Data Processing   | Pandas, NumPy                        |
+| Model Persistence | Joblib                               |
+| API Server        | Uvicorn                              |
+| Dataset           | Elliptic Bitcoin Transaction Dataset |
 
 ---
 
 ## Dataset
 
-FraudGraph uses the **Elliptic Bitcoin Transaction Dataset**, a publicly available dataset for cryptocurrency transaction classification.
+FraudGraph uses the **Elliptic Bitcoin Transaction Dataset**, a publicly available dataset designed for research into illicit cryptocurrency transaction detection.
 
 The dataset contains three primary files:
 
-| File | Description |
-|---|---|
+| File                        | Description                |
+| --------------------------- | -------------------------- |
 | `elliptic_txs_features.csv` | Transaction-level features |
-| `elliptic_txs_edgelist.csv` | Relationships between transactions |
-| `elliptic_txs_classes.csv` | Transaction class labels |
+| `elliptic_txs_edgelist.csv` | Transaction relationships  |
+| `elliptic_txs_classes.csv`  | Transaction class labels   |
 
-### Dataset Source
+**Dataset Source:** [Elliptic Bitcoin Dataset – Kaggle](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set)
 
-[Kaggle — Elliptic Data Set](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set)
-
-Download the dataset and place the three CSV files inside:
+Download the dataset and place the CSV files inside:
 
 ```text
 data/
@@ -94,7 +150,27 @@ data/
     └── elliptic_txs_classes.csv
 ```
 
-**Note:** The dataset is not included in this repository. Download it separately from Kaggle.
+Dataset files are not included in this repository and must be downloaded separately.
+
+---
+
+## API Endpoints
+
+FraudGraph uses FastAPI to expose its machine learning and graph analysis functionality.
+
+| Endpoint         | Description                                           |
+| ---------------- | ----------------------------------------------------- |
+| `/health`        | Checks backend service health                         |
+| `/score`         | Scores a transaction using the fraud detection system |
+| `/graph/{tx_id}` | Retrieves transaction graph information               |
+| `/metrics`       | Retrieves model evaluation metrics                    |
+| `/samples`       | Retrieves sample transactions for exploration         |
+
+Interactive API documentation is available through FastAPI Swagger UI:
+
+```text
+http://localhost:8000/docs
+```
 
 ---
 
@@ -103,30 +179,22 @@ data/
 ```text
 fraudgraph/
 │
-├── app/
-│   └── main.py
+├── app/                 # FastAPI backend
 │
-├── artifacts/
-│   └── Trained model artifacts
+├── artifacts/           # Trained model artifacts
 │
 ├── data/
-│   └── raw/
+│   └── raw/             # Elliptic dataset files
 │
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── ...
+├── frontend/            # React + TypeScript dashboard
 │
-├── ml/
-│   ├── train.py
-│   └── retrain.py
+├── ml/                  # ML and GNN training pipelines
 │
-├── tests/
-│   └── check_data.py
+├── tests/               # Dataset validation and tests
 │
-├── Dockerfile
-├── requirements.txt
+├── Dockerfile           # Docker configuration
+├── requirements.txt     # Python dependencies
+├── .gitignore
 └── README.md
 ```
 
@@ -136,12 +204,10 @@ fraudgraph/
 
 ### Prerequisites
 
-Make sure you have installed:
-
 - Python 3.10+
 - Node.js and npm
 - Git
-- Dataset files from Kaggle
+- Elliptic Bitcoin Transaction Dataset
 
 ### 1. Clone the Repository
 
@@ -151,13 +217,15 @@ git clone https://github.com/SiddhiA-11/fraudgraph.git
 cd fraudgraph
 ```
 
-### 2. Prepare the Python Environment
+### 2. Set Up the Backend Environment
+
+Create a virtual environment:
 
 ```bash
 python -m venv venv
 ```
 
-Activate the environment:
+Activate it.
 
 **macOS / Linux**
 
@@ -177,9 +245,9 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-### 3. Add the Dataset
+### 3. Configure the Dataset
 
-Download the Elliptic dataset and place the three CSV files in `data/raw/`.
+Download the Elliptic dataset and place the three required CSV files inside `data/raw/`.
 
 Verify the dataset:
 
@@ -187,13 +255,15 @@ Verify the dataset:
 python -m tests.check_data
 ```
 
-### 4. Train the Machine Learning Models
+### 4. Train the Models
 
-Run the training pipeline:
+Execute the complete training pipeline:
 
 ```bash
 python -m ml.train
 ```
+
+This pipeline trains the baseline XGBoost model, GraphSAGE GNN, and Hybrid XGBoost model.
 
 To retrain the models:
 
@@ -207,29 +277,39 @@ python -m ml.retrain
 uvicorn app.main:app --reload
 ```
 
-The backend will be available at:
+Backend:
 
 ```text
 http://localhost:8000
 ```
 
-FastAPI interactive API documentation:
+API documentation:
 
 ```text
 http://localhost:8000/docs
 ```
 
-### 6. Start the Frontend
+### 6. Start the React Frontend
 
 Open another terminal:
 
 ```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open the application:
+Open the dashboard:
 
 ```text
 http://localhost:5173
@@ -237,34 +317,45 @@ http://localhost:5173
 
 ---
 
-## Testing
+## Testing and Evaluation
 
-Run the dataset validation utility:
+FraudGraph evaluates its models using classification metrics appropriate for imbalanced fraud detection problems.
 
-```bash
-python -m tests.check_data
-```
+Key evaluation metrics include:
 
-This checks whether the required dataset files are available before training.
+- **PR-AUC:** Measures precision-recall performance across classification thresholds.
+- **F1-Score:** Measures the balance between precision and recall.
+- **Temporal Evaluation:** Evaluates model performance on later, unseen time periods.
+
+The dashboard also provides model comparison and graph-based transaction exploration.
 
 ---
 
 ## Future Enhancements
 
 - Real-time cryptocurrency transaction monitoring.
-- Advanced graph visualization and suspicious transaction tracing.
-- Explainable AI using SHAP-based feature attribution.
-- Model performance comparison and evaluation dashboards.
-- Integration with additional blockchain transaction datasets.
-- Scalable model-serving and deployment infrastructure.
+- Explainable AI integration for transaction-level prediction explanations.
+- Advanced suspicious transaction pattern discovery.
+- Integration with additional blockchain datasets.
+- Scalable cloud deployment and model serving.
+- Continuous model monitoring and drift detection.
 
 ---
 
-## Project Objective
+## Why FraudGraph?
 
-FraudGraph explores how graph representation learning and traditional machine learning can be combined to identify suspicious financial activity in complex transaction networks.
+Financial fraud is rarely an isolated event. Suspicious activity can emerge through relationships and patterns across interconnected transactions.
 
-The project demonstrates the application of **Graph Neural Networks, hybrid machine learning, API development, and full-stack engineering** to a real-world financial fraud detection problem.
+FraudGraph explores how **Graph Neural Networks and traditional machine learning can work together** to analyze these relationships and improve cryptocurrency fraud detection.
+
+The project demonstrates practical implementation of:
+
+- Graph Neural Networks and representation learning.
+- Hybrid machine learning architectures.
+- Temporal model validation and evaluation.
+- Financial fraud detection.
+- REST API development using FastAPI.
+- Full-stack application engineering.
 
 ---
 
@@ -272,9 +363,14 @@ The project demonstrates the application of **Graph Neural Networks, hybrid mach
 
 **Siddhi Agrawal**
 
+B.Tech – Information Technology
+
 - GitHub: [@SiddhiA-11](https://github.com/SiddhiA-11)
-- LinkedIn: [Connect on LinkedIn](https://www.linkedin.com/in/siddhi-agrawal-299649350/)
+- LinkedIn: [Siddhi Agrawal](https://www.linkedin.com/in/siddhi-agrawal-299649350/)
 
 ---
 
-*FraudGraph — Understanding transaction relationships to detect financial fraud.*
+\<p align="center">
+&#x20; \<b>FraudGraph\</b>\<br/>
+&#x20; Connecting transaction intelligence with graph-based learning.
+\</p>
